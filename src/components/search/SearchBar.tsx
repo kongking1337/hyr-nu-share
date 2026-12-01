@@ -62,6 +62,9 @@ export function SearchBar({
 
   const items = useMemo(() => suggest(debounced), [debounced]);
 
+  // A new list of suggestions starts without a highlighted option.
+  useEffect(() => setActive(-1), [items]);
+
   useEffect(() => {
     function onDoc(e: MouseEvent) {
       if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
@@ -109,18 +112,34 @@ export function SearchBar({
               setActive(-1);
             }}
             onFocus={() => setOpen(true)}
+            // Leaving the field (Tab, or a tap elsewhere) closes the list. Options keep focus
+            // in the field on mousedown, so clicking one still works.
+            onBlur={() => setOpen(false)}
             onKeyDown={(e) => {
-              if (!open) return;
-              if (e.key === "ArrowDown") {
+              if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                if (items.length === 0) return;
                 e.preventDefault();
-                setActive((a) => Math.min(a + 1, items.length - 1));
-              } else if (e.key === "ArrowUp") {
-                e.preventDefault();
-                setActive((a) => Math.max(a - 1, -1));
-              } else if (e.key === "Enter" && active >= 0 && items[active]) {
+                if (!open) {
+                  setOpen(true);
+                  setActive(e.key === "ArrowDown" ? 0 : items.length - 1);
+                } else if (e.key === "ArrowDown") {
+                  setActive((a) => (a + 1 >= items.length ? -1 : a + 1));
+                } else {
+                  setActive((a) => (a < 0 ? items.length - 1 : a - 1));
+                }
+              } else if (e.key === "Enter" && showList && active >= 0 && items[active]) {
                 e.preventDefault();
                 pick(items[active]!);
-              } else if (e.key === "Escape") setOpen(false);
+              } else if (e.key === "Escape") {
+                if (showList) {
+                  e.preventDefault();
+                  setOpen(false);
+                  setActive(-1);
+                } else if (text) {
+                  e.preventDefault();
+                  setText("");
+                }
+              }
             }}
             placeholder="Vad letar du efter?"
             aria-label="Vad letar du efter?"
@@ -141,6 +160,10 @@ export function SearchBar({
           >
             Sök
           </Button>
+
+          <span role="status" aria-live="polite" className="sr-only">
+            {showList ? `${items.length} förslag. Använd pil upp och ned för att välja.` : ""}
+          </span>
 
           {showList && (
             <ul
