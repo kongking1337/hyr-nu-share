@@ -147,8 +147,11 @@ lower in search.
     a design decision.
   - Condition photos are in the public bucket (unguessable links); a private bucket with signed
     links would be safer.
-  - Accessibility: search suggestions as a proper combobox, stronger focus rings; logged-in
-    pages opened directly log a hydration warning (`ssr: false` + redirect).
+  - Accessibility (done 2026-12-01): the search suggestions on `/sok` follow the ARIA combobox
+    pattern (arrow keys reopen the list, Tab/Escape close it, the number of suggestions is
+    announced), and every keyboard focus shows a solid 2px ring (fallback `:focus-visible`
+    outline in `src/styles.css`). The hydration warning on logged-in pages opened directly no
+    longer appears (checked on all `_authenticated` pages).
 - **Phase 3, email alerts (needs a domain):** emails for booking requests and answers,
   reminders the day before pickup and return, and alerts for saved searches.
 - **Phase 4, money (needs the company):** see `docs/monetization-plan.md` (2026-11-09):
