@@ -3,6 +3,45 @@
 Based on the code review on 2026-10-24/25. The background (what works, what's demo,
 security issues) is summarized under "Known issues" below.
 
+## Plan forward: from code to a closed beta (2026-12-07)
+
+The code now covers what a first version needs (search, bookings, calendar, pickup/return
+with photos, messages, reviews, agreements, moderation, link previews). Nobody outside the
+project has used it yet. **No new features until a closed beta is running**; after that,
+the beta users decide what comes next. Details for each step are under "Open before
+inviting users" below.
+
+**Week 1: make the site usable for real (mostly settings, not code)**
+
+| # | Step | Who | Done when |
+|---|---|---|---|
+| 1 | **Email** (blocks sign-ups): SMTP per `docs/email-setup.md`, Gmail is enough for the beta. Buy a domain now (about 100–150 kr/year) so Resend can follow | Marcus | A new account gets its confirmation email, and password reset works |
+| 2 | **Supabase leftovers:** run `20261104120000_review_fixes.sql`, make yourself admin, minimum password length 8, leaked-password protection, delete the old Lovable project (`iorgzgobyhhhqfhhetro`) | Marcus | All done in the dashboard |
+| 3 | **Site details** in `src/lib/site.ts` (who runs the site, contact email, address) | Marcus sends them, then a code change | The legal pages no longer say "Utkast" |
+| 4 | **Click through everything on the live site** with two accounts (the list under "Open before inviting users") | Marcus | Every step works on an iPhone, an Android phone and a computer, or the bugs are written down |
+
+**Week 2: pick the niche and get supply**
+
+| # | Step | Who | Done when |
+|---|---|---|---|
+| 5 | **Choose the launch category.** Test: try to get 30 real listings in two weeks in "Verktyg, släp & maskiner" (friends, local Facebook groups, 5–10 rental companies; post the first ones yourself if needed) | Marcus | One category chosen; `src/lib/categories.ts` shows only that one |
+| 6 | **Remove demo data:** the 24 demo listings, their reviews and the test listing "Lamborghini" | Code change + SQL | Only real listings are left |
+
+**Weeks 3–4: closed beta**
+
+| # | Step | Who | Done when |
+|---|---|---|---|
+| 7 | **Invite 20–50 people in Stockholm.** Talk to everyone who rents or rents out something: what was hard? | Marcus | Notes from at least 10 people |
+| 8 | **Measure one thing:** completed rentals (`bookings` with status `completed`) | Marcus | The number per week is known |
+
+**After the beta, depending on what it shows**
+
+- Emails for booking requests and reminders (phase 3 under "Later"): probably the first thing
+  users miss, and it needs the domain from step 1.
+- "Önskas hyra" (post what you want to rent) if there are too few listings.
+- Payments through Stripe Connect (phase 4, `docs/monetization-plan.md`) only once rentals
+  happen regularly and the company exists. Without them there is nothing to charge a fee on.
+
 ## Decisions (Marcus, 2026-10-25)
 
 | Question | Decision |
